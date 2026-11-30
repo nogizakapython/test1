@@ -78,7 +78,14 @@ file_exist = os.path.isfile(out_file)
 if file_exist:
    os.remove(out_file)
 
-shutil.copy2(input_file,out_file)
+input_file_exist = os.path.isfile(input_file)
+
+# タグファイル取得確認処理
+if input_file_exist:
+    shutil.copy2(input_file,out_file)
+else:
+    print(f"{input_file}の作成に失敗しました。タグを確認してください")
+    sys.exit(1)    
 
 
 fileobj = open(out_file,encoding="utf-8")
