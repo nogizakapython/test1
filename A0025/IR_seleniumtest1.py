@@ -25,20 +25,22 @@ try:
     if result2.returncode == 0:
         print("成功")
     else:
-        print("失敗")    
+        print("失敗") 
+        exit(1) 
 
     result3 = subprocess.run([sys.executable,"isetantest1.py"])
     if result3.returncode == 0:
         print("成功")
     else:
         print("失敗")
-
+        exit(1)
     
     result4 = subprocess.run([sys.executable,"takashimayatest3.py"])
     if result4.returncode == 0:
         print("成功")
     else:
         print("失敗")
+        sys.exit(1)
 
     
 
