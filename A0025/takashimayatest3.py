@@ -144,3 +144,4 @@ while row_count <= 350:
             # エクセルファイルの保存
             wb.save(export_file)
 
+sys.exit(0)

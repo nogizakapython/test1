@@ -35,6 +35,7 @@ out_file = "bat.txt"
 date_str = ""
 w_title = ""
 base_url = 'https://www.batj.com'
+# web_url = 'https://www.bac.com/media'
 web_url = 'https://www.batj.com/media'
 max_row = 5
 base_file = "【IR】検索結果_yyyymmdd.xlsx"
@@ -44,6 +45,7 @@ write_flag = 0
 xpath_str1 = ""
 w_url = ""
 html_array = "#corp-tabs-9ee4e0f89c-item-599a779d98-tab" # ,"#corp-tabs-9ee4e0f89c-item-dff4f688e7-tab"]
+# html_array = "test1000" # ,"#corp-tabs-9ee4e0f89c-item-dff4f688e7-tab"]
 
 
 # Chromeを指定する
@@ -60,12 +62,13 @@ with SB(uc = True,test=True,locale_code = "ja") as sb:
             for i in range(1,40):
                 # 2026/8/18 Webページ変更に伴うxpathの修正,2026年のみ取得
                 xpath_str1 = '/html/body/div[1]/div/div[4]/div/div/div[2]/div/div[2]/div/div/div/div/div/div/div/div[1]/div/div/div/div/ul/li[' + str(i) + ']'
+                
 
                 if sb.is_element_present(xpath_str1):                             
                     outer_html = sb.get_attribute(xpath_str1,"outerHTML")
                     print(outer_html,file = f)
                 else:
-                    break    
+                    break 
     except Exception as e:
         print(f"エラーが発生しました: {e}")
         sys.exit(1)
@@ -136,3 +139,4 @@ while True:
             # エクセルファイルの保存
             wb.save(export_file)
 
+sys.exit(0)
