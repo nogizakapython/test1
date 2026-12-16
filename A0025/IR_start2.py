@@ -34,28 +34,29 @@
 # import jal
 # import jtb
 # import kao
-import kubota
-import lixil
-import misumi
-import mitsubishisyoji
-import nipponham
-import nipponexpress
-import nitori
-import nihonusen
-import odakyu
-import olcgroup
-import omuron
-import nissan
-import nissan2
-import nissan3
-import ryohin
-import santen
-import santen2
-import sevenandi
-import shimano
-import shionogi
+# import kubota
+# import lixil
+# import misumi
+# import mitsubishisyoji
+# import nipponham
+# import nipponexpress
+# import nitori
+# import nihonusen
+# import odakyu
+# import olcgroup
+# import omuron
+# import nissan
+# import nissan2
+# import nissan3
+# import ryohin
+# import santen
+# import santen2
+# import sevenandi
+# import shimano
+# import shionogi
 import shiseido
 import subaru
+import takashimaya
 import toyota
 import toyotabosyoku
 import unicharm
@@ -87,28 +88,29 @@ try:
     # exec(jal)
     # exec(jtb)
     # exec(kao)
-    exec(kubota)
-    exec(lixil)
-    exec(misumi)
-    exec(mitsubishisyoji)
-    exec(nipponham)
-    exec(nipponexpress)
-    exec(nitori)
-    exec(nihonusen)
-    exec(odakyu)
-    exec(olcgroup)
-    exec(omuron)
-    exec(nissan)
-    exec(nissan2)
-    exec(nissan3)
-    exec(ryohin)
-    exec(santen)
-    exec(santen2)
-    exec(sevenandi)
-    exec(shimano)
-    exec(shionogi)
+    # exec(kubota)
+    # exec(lixil)
+    # exec(misumi)
+    # exec(mitsubishisyoji)
+    # exec(nipponham)
+    # exec(nipponexpress)
+    # exec(nitori)
+    # exec(nihonusen)
+    # exec(odakyu)
+    # exec(olcgroup)
+    # exec(omuron)
+    # exec(nissan)
+    # exec(nissan2)
+    # exec(nissan3)
+    # exec(ryohin)
+    # exec(santen)
+    # exec(santen2)
+    # exec(sevenandi)
+    # exec(shimano)
+    # exec(shionogi)
     exec(shiseido)
     exec(subaru)
+    exec(takashimaya)
     exec(toyota)
     exec(toyotabosyoku)
     exec(unicharm)

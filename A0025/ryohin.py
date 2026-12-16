@@ -17,6 +17,10 @@ import codecs
 from time import sleep
 import shutil
 from openpyxl.styles.fonts import Font
+# import undetected_chromedriver as uc
+from seleniumbase import SB
+import sys 
+
 
 
 dt = datetime.datetime.now()
@@ -34,7 +38,7 @@ out_file = "ryohin.txt"
 date_str = ""
 w_title = ""
 base_url = 'https://www.ryohin-keikaku.jp'
-web_url = 'https://www.ryohin-keikaku.jp/news/ir_news.html'
+web_url = 'https://www.ryohin-keikaku.jp/news?'
 max_row = 5
 base_file = "【IR】検索結果_yyyymmdd.xlsx"
 export_file = "【IR】検索結果_" + date3 + ".xlsx"
@@ -52,30 +56,30 @@ driver = webdriver.Chrome()
 
 
 target_url = web_url
-   
-try:
-    driver.get(target_url)
-    sleep(3)
+# 2025/12/17 takao.hattori URLの変更に伴う,xpathの修正  
 
-    for i in range(1,3):
-        for j in range(1,21):
-          try:
-                     
-             xpath_str1 = '//*[@id="dataList"]/section[' + str(i) + ']/section/dl/dt[' + str(j) + ']'
-              
-                          
-          except:
-             break    
-          element_str1 = driver.find_element(by=By.XPATH,value=xpath_str1)
-          print(element_str1.get_attribute("outerHTML"),file=codecs.open(input_file,'a','utf-8'))
-          xpath_str2 = '//*[@id="dataList"]/section[' + str(i) + ']/section/dl/dd[' + str(j) + ']'
-          element_str2 = driver.find_element(by=By.XPATH,value=xpath_str2)
-          print(element_str2.get_attribute("outerHTML"),file=codecs.open(input_file,'a','utf-8'))
-       
-except EnvironmentError as e:
-    str100 = e     
-except:
-    str100 = 1
+
+with SB(uc = True,test=True,locale_code = "ja") as sb:
+    try:
+        sb.uc_open_with_reconnect(target_url,reconnect_time = 6)
+        sb.sleep(5)
+
+        with open(input_file,"a" , encoding = 'utf-8') as f:
+            for i in range(1,21):
+                # 2026/8/18 Webページ変更に伴うxpathの修正,2026年のみ取得
+                xpath_str1 = '/html/body/div[5]/div[4]/div/div[1]/a[' + str(i) + ']'
+
+                if sb.is_element_present(xpath_str1):                             
+                    outer_html = sb.get_attribute(xpath_str1,"outerHTML")
+                    print(outer_html,file = f)
+                else:
+                    break    
+    except Exception as e:
+        print(f"エラーが発生しました: {e}")
+        sys.exit(1)
+
+
+
      
 # 画面を閉じる
 driver.quit()
@@ -88,64 +92,100 @@ shutil.copy2(input_file,out_file)
 
 fileobj = open(out_file,encoding="utf-8")
 while True:
-     w_urlstr = ""
-     w_titlestr = ""
-     line1 = fileobj.readline()
-     line1 = line1.replace("\n","")
-     if line1:
-        row_count += 1
-     else:
-        break   
+   w_urlstr = ""
+   w_titlestr = ""
+   line1 = fileobj.readline()
+   line1 = line1.replace("\n","")
+   if line1:
+      row_count += 1
+   else:
+      break   
+   # 2025/12/17 takao.hattori 検索条件修正に伴う修正
+   result1 = re.match('<a aria-label',line1)
+   
 
-     result1 = re.match('<dt>',line1)
-     result2 = re.match('<dd>',line1)
+   w_ymdstr = ""
+   w_array1 = []
+   # 日付タグがずれる対応の修正 2025/12/17
+   if result1:
+      w_array1 = line1.split(">")
+      w_ymdstr = w_array1[8]
+   else:
+      w_array1 = line1.split(">")
+      w_ymdstr = w_array1[12]
+      if w_ymdstr == "</path":
+         w_ymdstr = w_array1[20]
 
+   w_ymdstr = w_ymdstr.replace('</time','')
+   w_ymdstr = w_ymdstr.replace('年','/')
+   w_ymdstr = w_ymdstr.replace('月','/')
+   w_ymdstr = w_ymdstr.replace('日','')
+   
+   # 2025/12/17 takao.hattori 日付に0が付かないので補正
+   w_array2 = w_ymdstr.split("/")
+   w_y = w_array2[0]
+   w_m = w_array2[1]
+   w_d = w_array2[2]
+   w_month = int(w_m)
+   if w_month < 10:
+      w_m = "0" + str(w_month)
+   w_day = int(w_d)
+   if w_day < 10:
+      w_d = "0" + str(w_day)
+   w_ymd = w_y + "/" + w_m + "/" + w_d
+   # print(w_ymd)
 
-     if result1:
-        w_array1 = line1.split(">")
-        w_ymdstr = w_array1[2]
-        w_ymd = w_ymdstr.replace('</time','')
-        w_ymd = w_ymd.replace('.','/')
-        # print(w_ymd)
-
-     if result2:
-        w_array2 = line1.split("=")
-        w_urlstr = w_array2[1]
-        w_urlstr = w_urlstr.replace(' target',"")
-        w_url = w_urlstr.replace('"',"")
-      #   print(w_url)
-        w_array3 = line1.split('>')
-        w_titlestr = w_array3[2]
-        w_titlestr = w_titlestr.replace('<span class',"")
-      #   w_title = w_titlestr.replace('"_blank">',"")
-        w_titlestr = w_titlestr.replace('"_blank">',"") 
-        w_titlestr = w_titlestr.replace('="title"',"")
-      #   2024/7/17  ここから下8行、コメントタグの中も取得できるように修正
-        w_title = ""
-        result3 = re.search("comment",line1) 
-        if result3:
-           w_comment = w_array3[8]
-           w_comment = w_comment.replace('</div','')
-           w_title = w_titlestr + w_comment
-        else:
-           w_title = w_titlestr   
-           
-      #   print(w_title)    
-
-
-        key_word = r"(決算|株主総会|説明会|IR説明会|中期経営計画|報告書|レポート|計画|ローリング|経営)"
-        title_result = re.search(key_word,w_title)
-        if title_result:
-            wb = op.load_workbook(export_file)
-            sh_name = '良品計画'
-            ws = wb[sh_name]
-            ws.cell(row=max_row,column=2).value = w_title
-            ws.cell(row=max_row,column=3).value = w_url
-            ws.cell(row=max_row,column=4).value = w_ymd
-            ws.cell(row=max_row,column=6).value = w_url
-            ws.cell(row=max_row,column=6).hyperlink = w_url
-            ws.cell(row=max_row,column=6).font = Font(color='0000FF',underline='single')
+   # 2025/12/17 takao.hattori URLの取得方法変更に伴う修正
+   w_array3 = []
+   w_urlstr = ""
+   w_url = ""
+   if result1:
+      w_array3 = line1.split("=")
+      w_urlstr = w_array3[3]
+      w_array4 = w_urlstr.split(">")
+      w_urlstr = w_array4[0]
+      w_urlstr = w_urlstr.replace('"',"")
+      w_url = base_url + w_urlstr
+   else:
+      w_array3 = line1.split("=")
+      w_urlstr = w_array3[1]
+      w_urlstr = w_urlstr.replace(' target',"") 
+      w_urlstr = w_urlstr.replace('"',"")   
+      w_url = w_urlstr
+   # print(w_url)
+   
+   # 2025/12/17 takao.hattori ニュースタイトルの取得方法変更に伴う修正
+   w_array5 = []
+   w_titlestr = ""
+   if result1:
+      w_array5 = line1.split('>')
+      w_titlestr = w_array5[4]
+      w_titlestr = w_titlestr.replace('</h2',"")
+   else:
+      w_array5 = line1.split('>')
+      w_titlestr = w_array5[8]
+      if w_titlestr == "</path":
+         w_array6 = line1.split('>')
+         w_titlestr = w_array6[16]
+        
+      w_titlestr = w_titlestr.replace('</h2',"")
+   w_title = w_titlestr
+   # print(w_title)
+    
+   
+   key_word = r"(決算|株主総会|説明会|IR説明会|中期経営計画|報告書|レポート|計画|ローリング|経営)"
+   title_result = re.search(key_word,w_title)
+   if title_result:
+      wb = op.load_workbook(export_file)
+      sh_name = '良品計画'
+      ws = wb[sh_name]
+      ws.cell(row=max_row,column=2).value = w_title
+      ws.cell(row=max_row,column=3).value = w_url
+      ws.cell(row=max_row,column=4).value = w_ymd
+      ws.cell(row=max_row,column=6).value = w_url
+      ws.cell(row=max_row,column=6).hyperlink = w_url
+      ws.cell(row=max_row,column=6).font = Font(color='0000FF',underline='single')
                 
-            max_row += 1
-            # エクセルファイルの保存
-            wb.save(export_file)
+      max_row += 1
+      # エクセルファイルの保存
+      wb.save(export_file)
